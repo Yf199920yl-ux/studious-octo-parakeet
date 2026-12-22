@@ -94,14 +94,8 @@ body:has(#prefs[open]){overflow:hidden}
 <dialog id="prefs" aria-labelledby="prefsTitle"><div class="cap"><strong id="prefsTitle">设置</strong><button id="finish">完成</button></div>
 <h3>外观与显示</h3><div class="panel"><div>主题<button id="theme" aria-label="深色模式" aria-pressed="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg><span id="modeLabel"></span></button></div><label>号码排序<select id="sort"><option>号码</option><option>尾数</option><option>波色</option><option>生肖</option></select></label></div>
 <h3>号码规则</h3><div class="panel"><details id="settings"><summary>映射设置</summary><label>映射名称 <input id="mapName" maxlength="24" style="width:160px"></label><div class="scroll"><table><thead><tr><th>号码</th><th>生肖</th><th>五行</th><th>波色</th></tr></thead><tbody id="mapping"></tbody></table></div><div class="tools" style="margin-top:16px"><button id="save">保存映射</button><button id="restore">恢复默认映射</button></div></details></div>
-<h3>数据管理</h3><div class="panel"><div><button id="export">导出备份</button><button id="import">导入备份</button><input hidden type="file" id="file" accept=".json"></div></div></dialog><div class="layout"><section><div class="card drawer" id="kit"><details><summary>选号工具 <small id="active"></small></summary>
-<details><summary>批量导入 · 自定义分组</summary><textarea id="pool" aria-label="号码或生肖"></textarea><div class="bar"><button id="use">导入筛选</button><button id="free">解除范围</button><button id="groupSave">存为分组</button></div><div id="sets"></div></details>
-<details id="compare"><summary>方案对比</summary><label for="plans">每行一个方案</label><textarea id="plans" rows="4"></textarea><div class="bar"><button id="add">加入当前结果</button><button id="count">开始对比</button><button id="wipe">清空</button></div><div id="counts"></div></details>
-<details><summary>反选 · 手动分配</summary><div id="invert" class="bar"></div><div class="bar"><button id="auto">取消手动分配</button></div></details>
-<div class="bar"><button id="quick">保存快捷方案</button></div>
-</details></div>
-<dialog id="adjust"><form method="dialog"><strong id="attr"></strong><div class="bar" id="moveTo"></div><button>关闭</button></form></dialog>
-<div class="card drawer"><details id="exclusions"><summary>杀肖／杀码 <small id="excludedCount"></small></summary><div class="kill-batch"><label for="killBatchInput">批量录入</label><textarea id="killBatchInput" rows="2" aria-label="批量录入杀肖杀码" spellcheck="false"></textarea><div class="batch-actions"><button class="plain" id="clearKillInput">清空输入</button><button class="copy-button" id="applyKills">加入排除</button></div></div><div id="exclusionControls"></div></details></div><div class="card"><div id="filters"></div><div class="grouping"><div class="rowhead"><h2>生肖分组</h2></div><div class="rounds" id="groups"></div></div></div></section><section class="output-column"><div class="card numbers-card"><div class="section-heading"><button id="fold" aria-expanded="true" aria-controls="results">选号结果 <small id="total"></small></button><button class="copy-button" data-copy="all">复制全部</button></div><div id="results"></div></div><div class="card drawer" id="past"><details><summary>选号历史 <small id="amount"></small></summary><div id="records"></div></details></div></section></div></main><div class="toast" id="toast" role="status"></div>
+<h3>数据管理</h3><div class="panel"><div><button id="export">导出备份</button><button id="import">导入备份</button><input hidden type="file" id="file" accept=".json"></div></div></dialog><div class="layout"><section><dialog id="adjust"><form method="dialog"><strong id="attr"></strong><div class="bar" id="moveTo"></div><button>关闭</button></form></dialog>
+<div class="card drawer"><details id="exclusions"><summary>杀肖／杀码 <small id="excludedCount"></small></summary><div class="kill-batch"><label for="killBatchInput">批量录入</label><textarea id="killBatchInput" rows="2" aria-label="批量录入杀肖杀码" spellcheck="false"></textarea><div class="batch-actions"><button class="plain" id="clearKillInput">清空输入</button><button class="copy-button" id="applyKills">加入排除</button></div></div><div id="exclusionControls"></div></details></div><div class="card"><div id="filters"></div><div class="grouping"><div class="rowhead"><h2>生肖分组</h2></div><div class="rounds" id="groups"></div></div></div></section><section class="output-column"><div class="card numbers-card"><div class="section-heading"><button id="fold" aria-expanded="true" aria-controls="results">选号结果 <small id="total"></small></button><button class="copy-button" data-copy="all">复制全部</button></div><div id="results"></div></div></section></div></main><div class="toast" id="toast" role="status"></div>
 <script>
 (()=>{
  const btn=document.querySelector('#theme'),root=document.documentElement,system=window.matchMedia('(prefers-color-scheme: dark)');
@@ -129,6 +123,7 @@ const groups={家:'牛马羊鸡狗猪',野:'鼠虎兔龙蛇猴',天:'龙兔牛�
 const defaults=Array.from({length:49},(_,i)=>{const n=String(i+1).padStart(2,'0');return {n:i+1,a:animals[animalNums.findIndex(s=>s.split(' ').includes(n))],e:elements[elemNums.findIndex(s=>s.split(' ').includes(n))],c:colors[colorNums.findIndex(s=>s.split(' ').includes(n))]}});
 let state={a:[],e:[],t:[],h:[],c:[],parity:[],size:[],colorParity:[],g:'',killA:[],killN:[],name:'2026 · 马年',map:structuredClone(defaults)};
 try{let saved=JSON.parse(localStorage.getItem('pick-assistant-v1'));if(saved&&saved.map?.length===49)state={...state,...saved}}catch(e){}
+state.pool=[];
 const defs=[['parity','单双',['单','双']],['size','大小',['大','小']],['c','波色',colors],['e','五行',elements],['colorParity','波色单双',['红单','红双','绿单','绿双','蓝单','蓝双']],['a','生肖',animals],['t','尾数',Array.from({length:10},(_,i)=>String(i))],['h','头数',Array.from({length:5},(_,i)=>String(i))]];
 const $=s=>document.querySelector(s);let result={};
 $('#prefsOpen').onclick=()=>{
@@ -139,7 +134,7 @@ $('#prefs').onclose=()=>{document.body.append($('#toast'));$('#settings').open=f
 function persist(){try{localStorage.setItem('pick-assistant-v1',JSON.stringify(state))}catch(e){toast('保存失败')}}
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';setTimeout(()=>$('#toast').style.display='none',2200)}
 function matches(m,key,value){return !state[key].length||state[key].includes(String(value))}
-function original(){if(!state.pool?.length&&!state.g&&!['a','e','t','h','c','parity','size','colorParity','killA','killN'].some(key=>state[key].length))return {main:[],sub:[],defense:[]};const base=state.map.filter(m=>(!state.pool?.length||state.pool.includes(m.n))&&!state.killA.includes(m.a)&&!state.killN.includes(String(m.n))&&(!state.a.length||state.a.includes(m.a))&&matches(m,'parity',m.n%2?'单':'双')&&matches(m,'size',m.n>=25?'大':'小')&&matches(m,'colorParity',m.c+(m.n%2?'单':'双'))&&matches(m,'e',m.e)&&matches(m,'t',m.n%10));const full=base.filter(m=>matches(m,'h',Math.floor(m.n/10))&&matches(m,'c',m.c));const main=state.g?full.filter(m=>groups[state.g].includes(m.a)):[];const sub=full.filter(m=>!main.includes(m));const defense=base.filter(m=>!full.includes(m));return {main,sub,defense}}
+function original(){if(!state.g&&!['a','e','t','h','c','parity','size','colorParity','killA','killN'].some(key=>state[key].length))return {main:[],sub:[],defense:[]};const base=state.map.filter(m=>!state.killA.includes(m.a)&&!state.killN.includes(String(m.n))&&(!state.a.length||state.a.includes(m.a))&&matches(m,'parity',m.n%2?'单':'双')&&matches(m,'size',m.n>=25?'大':'小')&&matches(m,'colorParity',m.c+(m.n%2?'单':'双'))&&matches(m,'e',m.e)&&matches(m,'t',m.n%10));const full=base.filter(m=>matches(m,'h',Math.floor(m.n/10))&&matches(m,'c',m.c));const main=state.g?full.filter(m=>groups[state.g].includes(m.a)):[];const sub=full.filter(m=>!main.includes(m));const defense=base.filter(m=>!full.includes(m));return {main,sub,defense}}
 function parseKillBatch(input){
 const text=input.normalize('NFKC').replace(/[龍馬雞豬]/g,c=>({'龍':'龙','馬':'马','雞':'鸡','豬':'猪'}[c]));
 const a=[...new Set([...text].filter(c=>animals.includes(c)))];
@@ -153,9 +148,7 @@ $('#exclusionControls').innerHTML=[['killA','杀肖',animals],['killN','杀码',
 const count=state.map.filter(m=>state.killA.includes(m.a)||state.killN.includes(String(m.n))).length;
 $('#excludedCount').textContent='已排除 '+count+' 个';
 }
-const back=[],forward=[],historyKey='pick-history-v1';
-let previous=JSON.stringify(state),records=[];
-try{records=JSON.parse(localStorage.getItem(historyKey)||'[]').filter(r=>r?.data?.map?.length===49&&typeof r.text==='string')}catch{}
+const back=[],forward=[];let previous=JSON.stringify(state);
 const pad=n=>String(n).padStart(2,'0'), keys=['main','sub','defense'],titles=['主号','副号','防号'];
 function blocked(m){return state.killA.includes(m.a)||state.killN.includes(String(m.n))}
 function calculate(){
@@ -178,9 +171,6 @@ function assign(ns,k){
 function action(parent,name,fn){
  const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;parent.append(b);return b
 }
-function line(parent,str){
- const row=document.createElement('div'),b=document.createElement('b');row.className='line';b.textContent=str;row.append(b);parent.append(row);return row
-}
 function detailsFor(n){
  const m=state.map[n-1];$('#attr').textContent=[pad(n),m.a,m.e,m.c+'波',Math.floor(n/10)+'头',n%10+'尾',n%2?'单':'双',n>=25?'大':'小'].join(' · ');
  const bar=$('#moveTo');bar.replaceChildren();
@@ -190,70 +180,9 @@ function detailsFor(n){
  if(state.manual?.[n])option('自动',()=>assign([n],null));
  $('#adjust').showModal()
 }
-function read(s){
- const p=parseKillBatch(s);if(p.error)throw Error(p.error);
- return state.map.filter(m=>p.a.includes(m.a)||p.n.includes(String(m.n))).map(m=>m.n)
-}
-function attempt(fn){try{fn()}catch(e){toast(e.message)}}
-function tally(s){
- const rows=s.split(/\r?\n/).filter(x=>x.trim()).map(read);
- if(rows.length<2)throw Error('至少需要两行方案');
- const freq=Array(50).fill(0);for(const row of rows)for(const n of row)freq[n]++;
- return [...new Set(freq)].filter(Boolean).sort((a,b)=>b-a).map(c=>[c,freq.flatMap((x,n)=>x===c?[n]:[])])
-}
-$('#count').onclick=()=>attempt(()=>{
- $('#counts').replaceChildren();
- for(const [c,ns] of tally($('#plans').value)){
- const row=line($('#counts'),c+' 次 · '+ns.map(pad).join(' '));
- keys.forEach((k,i)=>action(row,'加入'+titles[i],()=>assign(ns,k)))
- }
-});
-$('#plans').oninput=()=>$('#counts').replaceChildren();
-$('#wipe').onclick=()=>{$('#plans').value='';$('#plans').oninput()};
-function addPlan(text){
- if(!text)return toast('暂无号码');
- $('#kit details').open=$('#compare').open=true;
- $('#plans').value=[$('#plans').value.trim(),text].filter(Boolean).join('\n');$('#plans').oninput();toast('已加入对比')
-}
-const current=()=>Object.values(result).flat().map(m=>pad(m.n)).join(' ');
-$('#add').onclick=()=>addPlan(current());
-function restrict(ns){state.pool=ns;state.manual={};render();expand(true)}
-$('#use').onclick=()=>attempt(()=>restrict(read($('#pool').value)));
-$('#free').onclick=()=>{state.pool=[];render()};
-$('#auto').onclick=()=>{state.manual={};render()};
 $('#sort').onchange=e=>{state.sort=e.target.selectedIndex;render()};
-for(const [k,title,vals] of defs)action($('#invert'),title,()=>{state[k]=vals.filter(v=>!state[k].includes(v));render()});
-let sets=[];try{sets=JSON.parse(localStorage.getItem('pick-sets')||'[]')}catch{}
-function storeLists(){
- try{localStorage.setItem('pick-sets',JSON.stringify(sets));localStorage.setItem(historyKey,JSON.stringify(records))}catch{toast('保存失败')}
- showHistory();showSets()
-}
-function showSets(){
- $('#sets').replaceChildren();
- for(const g of sets){
- const row=line($('#sets'),g.name+' · '+g.raw);
- action(row,'使用',()=>{ $('#pool').value=g.raw;restrict(read(g.raw))});
- action(row,'删除',()=>{if(confirm('删除分组？')){sets=sets.filter(x=>x!==g);storeLists()}})
- }
-}
-$('#groupSave').onclick=()=>attempt(()=>{
- const raw=$('#pool').value.trim();read(raw);const name=prompt('分组名称')?.trim();if(name){sets.push({name,raw});storeLists()}
-});
-showSets();
-$('#quick').onclick=()=>{
- const name=prompt('快捷方案名称')?.trim();if(!name)return;
- records.unshift({name,star:true,at:Date.now(),data:structuredClone(state),text:current()});storeLists();toast('已存入选号历史')
-};
-function manage(item,r){
- action(item,r.star?'取消收藏':'收藏',()=>{r.star=!r.star;storeLists()});
- action(item,'改名',()=>{const n=prompt('方案名称',r.name||'')?.trim();if(n){r.name=n;storeLists()}});
- action(item,'对比',()=>{addPlan((r.text.match(/\d{2}/g)||[]).join(' '));$('#compare').scrollIntoView({block:'center'})});
- action(item,'删除',()=>{if(confirm('删除这条记录？')){records=records.filter(x=>x!==r);storeLists()}})
-}
 function updateUI(){
  $('#sort').selectedIndex=state.sort||0;
- const count=Object.keys(state.manual||{}).length;
- $('#active').textContent=[state.pool?.length?'范围 '+state.pool.length:'',count?'手动 '+count:''].filter(Boolean).join(' · ');
  for(const b of document.querySelectorAll('#filters button[aria-pressed=false]')){
  const {key,val}=b.dataset,old=state[key];state[key]=[val];
  const r=original();b.classList.toggle('dim',!(r.main.length+r.sub.length));state[key]=old
@@ -266,7 +195,7 @@ function updateUI(){
  }
 }
 $('#export').onclick=()=>{
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,state,records,sets})],{type:'application/json'}));a.download='选号助手-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,state,records:JSON.parse(localStorage.getItem('pick-history-v1')||'[]'),sets:JSON.parse(localStorage.getItem('pick-sets')||'[]')})],{type:'application/json'}));a.download='选号助手-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 };
 $('#import').onclick=()=>$('#file').click();
 function valid(s){
@@ -277,29 +206,12 @@ $('#file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';
  try{
  const d=JSON.parse(await f.text());
- if(d.v!==1||!valid(d.state)||!d.records.every(r=>valid(r.data)&&typeof r.text==='string')||!d.sets.every(g=>typeof g.raw==='string'&&read(g.raw).length))throw Error();
- if(!confirm('恢复备份设置并合并历史和分组？'))return;
- const merge=(a,b)=>[...new Map([...a,...b].map(x=>[JSON.stringify(x),x])).values()];
- records=merge(records,d.records);sets=merge(sets,d.sets);state=d.state;storeLists();render();editor()
+ if(d.v!==1||!valid(d.state))throw Error();
+ if(!confirm('恢复设置和当前选择？'))return;
+ state=d.state;state.pool=[];render();editor();toast('已恢复')
  }catch{toast('备份文件无效')}
 };
 
-function showHistory(){
- $('#amount').textContent=records.length;
- $('#records').replaceChildren();
- if(!records.length)$('#records').textContent='暂无记录';
- [...records].sort((a,b)=>Number(!!b.star)-Number(!!a.star)).forEach(r=>{
- const item=document.createElement('div'),info=document.createElement('div'),time=document.createElement('time'),btn=document.createElement('button');
- item.className='entry';time.textContent=new Date(r.at).toLocaleString('zh-CN',{hour12:false});
- info.append(time,(r.star?'★ ':'')+(r.name?r.name+'\n':'')+r.text);btn.textContent='恢复';
- btn.onclick=()=>{state=structuredClone(r.data);render();editor();$('#past details').open=false;expand(true);window.scrollTo(0,0);toast('已恢复方案')};
- item.append(info,btn);manage(item,r);$('#records').append(item)
- })
-}
-function remember(data,text){
- records.unshift({at:Date.now(),data,text});showHistory();
- try{localStorage.setItem(historyKey,JSON.stringify(records));toast('已复制')}catch{toast('已复制，历史仅本次有效')}
-}
 function move(from,to){
  if(!from.length)return;
  to.push(previous);previous=from.pop();state=JSON.parse(previous);render();editor()
@@ -308,7 +220,7 @@ $('#undo').onclick=()=>move(back,forward);
 $('#redo').onclick=()=>move(forward,back);
 function expand(on){$('#results').hidden=!on;$('#fold').setAttribute('aria-expanded',String(on))}
 $('#fold').onclick=()=>expand($('#results').hidden);
-showHistory();
+
 function render(){
  const now=JSON.stringify(state);
  if(previous!==now){back.push(previous);if(back.length>100)back.shift();forward.length=0;previous=now}
@@ -319,7 +231,7 @@ $('#groups').innerHTML=Object.keys(groups).map(g=>`<button class="round" data-gr
 result=calculate();$("#total").textContent=Object.values(result).flat().length+" 个";const labels={main:'主号',sub:'副号',defense:'防号'};
 $('#results').innerHTML=Object.entries(labels).map(([k,label])=>`<div class="result ${k}"><div class="rowhead"><h2>${label} <span class="${k==='main'?'muted':'count'}">${result[k].length} 个</span></h2></div><div class="balls">${result[k].length?result[k].map(m=>`<button type="button" data-ball="${m.n}" class="ball ${['red','blue','green'][colors.indexOf(m.c)]}" title="${m.a} · ${m.e} · ${m.c}波"><span class="ball-number">${String(m.n).padStart(2,'0')}</span></button>`).join(''):'<div class="empty">—</div>'}</div></div>`).join('');updateUI();persist()}
 function editor(){ $('#mapName').value=state.name;$('#mapping').innerHTML=state.map.map(m=>`<tr><td>${String(m.n).padStart(2,'0')}</td>${[['a',animals],['e',elements],['c',colors]].map(([k,vals])=>`<td><select aria-label="${m.n}号${{a:'生肖',e:'五行',c:'波色'}[k]}" data-num="${m.n}" data-field="${k}">${vals.map(v=>`<option ${v===m[k]?'selected':''}>${v}</option>`).join('')}</select></td>`).join('')}</tr>`).join('') }
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.key){const {key,val}=b.dataset;state[key]=state[key].includes(val)?state[key].filter(x=>x!==val):[...state[key],val];render()}if(b.dataset.clear){state[b.dataset.clear]=[];render()}if(b.dataset.group){state.g=state.g===b.dataset.group?'':b.dataset.group;render()}if(b.dataset.copy){if(!Object.values(result).some(rows=>rows.length))return toast('暂无号码');const s='特：'+['main','sub','defense'].filter(key=>result[key].length).map(key=>result[key].map(m=>String(m.n).padStart(2,'0')).join(' ')+'各').join('\n');const snap=structuredClone(state);try{await navigator.clipboard.writeText(s)}catch(e){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{if(!document.execCommand('copy'))return toast('复制失败')}catch{return toast('复制失败')}finally{t.remove()}}remember(snap,s)}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.key){const {key,val}=b.dataset;state[key]=state[key].includes(val)?state[key].filter(x=>x!==val):[...state[key],val];render()}if(b.dataset.clear){state[b.dataset.clear]=[];render()}if(b.dataset.group){state.g=state.g===b.dataset.group?'':b.dataset.group;render()}if(b.dataset.copy){if(!Object.values(result).some(rows=>rows.length))return toast('暂无号码');const s='特：'+['main','sub','defense'].filter(key=>result[key].length).map(key=>result[key].map(m=>String(m.n).padStart(2,'0')).join(' ')+'各').join('\n');try{await navigator.clipboard.writeText(s)}catch(e){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{if(!document.execCommand('copy'))return toast('复制失败')}catch{return toast('复制失败')}finally{t.remove()}}toast('已复制')}});
 $('#applyKills').onclick=()=>{
 const parsed=parseKillBatch($('#killBatchInput').value);
 if(parsed.error)return toast(parsed.error);
